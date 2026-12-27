@@ -1,0 +1,37 @@
+FAUNALENS | Panduan singkat untuk Windows
+
+Aplikasi sudah dilengkapi model CNN dan MobileNetV2 hasil pelatihan.
+Untuk mencoba prediksi, membaca evaluasi, atau melihat pembagian data,
+tidak perlu mengunduh foto dataset asli atau melatih ulang model.
+
+1. Ekstrak semua isi ZIP ke lokasi pendek, misalnya C:\FL.
+   Buka folder FaunaLens_Novita yang berisi app.py dan requirements.txt.
+   Jangan jalankan aplikasi dari dalam jendela ZIP.
+
+2. Pastikan Python 3.12 64-bit dan Python Launcher sudah terpasang.
+   Di File Explorer, klik bilah alamat folder yang berisi app.py,
+   ketik powershell, lalu tekan Enter.
+
+3. Saat pertama kali memakai aplikasi, sambungkan laptop ke internet.
+   Jalankan perintah berikut satu per satu. Tunggu tiap perintah selesai.
+   Instalasi TensorFlow dapat memakan waktu beberapa menit.
+
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install --upgrade pip
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+4. Jalankan aplikasi dengan perintah berikut.
+
+   .\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
+
+   Buka alamat lokal yang muncul di terminal jika browser belum terbuka.
+   Coba salah satu foto hewan di beranda, lalu buka Evaluasi model dan Dataset.
+   Tekan Ctrl+C di terminal untuk menghentikan aplikasi.
+
+Saat membuka aplikasi lagi, jalankan langkah 4 dari folder yang sama.
+Bila Windows menampilkan error path terlalu panjang, ekstrak ulang ZIP ke
+folder yang lebih pendek dan buat lingkungan .venv baru di sana.
+
+Pertahankan folder .streamlit, static, dan artifacts di samping app.py.
+Untuk pelatihan ulang, lihat README.md dan notebook proyek.
+Sumber foto mentah di https://www.kaggle.com/datasets/alessiocorrado99/animals10

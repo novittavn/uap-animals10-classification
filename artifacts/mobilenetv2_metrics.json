@@ -1,0 +1,15 @@
+{
+  "model": "MobileNetV2",
+  "key": "mobilenetv2",
+  "accuracy": 0.9668958492487905,
+  "precision_macro": 0.9637954775925464,
+  "recall_macro": 0.9656083988267665,
+  "f1_macro": 0.9646327223466227,
+  "f1_weighted": 0.9669973569336334,
+  "training_seconds": 1452.1046873699997,
+  "epochs_run": 20,
+  "best_epoch": 18,
+  "parameters": 2270794,
+  "model_size_mb": 9.798086,
+  "test_images": 3927
+}

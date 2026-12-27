@@ -1,0 +1,11 @@
+,butterfly,cat,chicken,cow,dog,elephant,horse,sheep,spider,squirrel
+butterfly,308,0,1,0,1,0,0,0,7,0
+cat,0,241,0,0,5,0,1,1,0,2
+chicken,1,0,453,1,5,0,3,2,0,0
+cow,0,0,2,262,0,0,4,12,0,0
+dog,0,7,1,2,698,0,14,5,1,1
+elephant,1,0,0,0,1,214,1,0,0,0
+horse,1,0,1,9,1,1,379,1,1,0
+sheep,0,0,0,10,1,0,1,261,0,0
+spider,5,0,1,0,1,0,0,1,712,3
+squirrel,0,1,1,2,5,0,0,0,1,269

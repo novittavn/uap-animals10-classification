@@ -1,0 +1,140 @@
+/* Album report pages */
+.album-title{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0 42px}
+.stApp .album-title h1{padding:0 0 12px;font-size:clamp(42px,5.3vw,75px);letter-spacing:-.014em}
+.stApp .album-title p{max-width:550px;font-size:clamp(17px,1.5vw,20px);line-height:1.5;margin:0;letter-spacing:-.015em}
+.souvenirs{display:flex;align-items:center;padding-right:5%;margin-right:1%}
+.souvenirs span{display:block;color:var(--ink);padding:8px 8px 5px;text-align:center;font:700 23px/1.3 Caveat,cursive;background:#fffef9;transform:rotate(-10deg);box-shadow:1px 5px 13px #48240832}
+.souvenirs span+span{transform:rotate(9deg) translateY(7px);margin-left:-8px}
+.souvenirs span:before{content:"";position:absolute;width:47%;height:19px;background:#fff2c29e;top:-9px;left:26%;transform:rotate(-5deg)}
+.souvenirs img{display:block;width:clamp(98px,10vw,139px);aspect-ratio:1;object-fit:cover}
+.stApp :is(.duet,.chapter,.partition) h2{font-size:clamp(28px,2.8vw,37px);padding:0;letter-spacing:-.01em}
+.stApp :is(.captioned,.mistakes,.method) h3{font-size:26px;padding:0;letter-spacing:-.008em}
+.stApp :is(.chapter,.captioned,.mistakes,.method) p,.stApp p.fine{color:var(--muted);line-height:1.5;margin:8px 0 0;font-size:16px}
+.stApp p.fine{font-size:14px;margin-top:16px}
+.duet,.partition,.matrix-zone{display:grid;align-items:start;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);padding:32px 0 5px}
+.chapter{border-top:1px solid var(--line);margin-top:24px;padding-top:36px}
+.captioned{padding:22px 0 6px}
+.key-row,.matrix-key{display:flex;gap:21px;align-items:center;margin:20px 0;font-weight:650;font-size:15px}
+.key-row span,.matrix-key span,.slice{display:inline-flex;align-items:center;gap:8px}
+.key-row i,.matrix-key span:before,.slice i{display:inline-block;content:"";width:13px;height:13px;background:var(--ink);border-radius:4px}
+.key-row span+span i,.matrix-key span+span:before{background:var(--gold)}
+.pair{display:grid;align-items:center;grid-template-columns:92px 1fr;gap:10px;margin:18px 0}
+.pair>b{font-weight:700;font-size:16px}
+.barline,.withbar{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-size:15px}
+.barline b,.withbar b{min-width:65px;text-align:right}
+.track{flex:1;background:#f2f0e9;height:12px;border-radius:4px;overflow:hidden}
+.track span{background:var(--ink);height:100%;display:block;border-radius:inherit}
+.sunbar .track span{background:var(--gold)}
+.sr-model{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.paper-scroll,.matrix-scroll{display:block;max-width:100%;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b9b5a9 transparent}
+.paper-scroll:focus-visible,.matrix-scroll:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.trainnotes .paper-scroll,.partition .paper-scroll{margin-top:20px}
+.stApp table.ledger,.stApp table.grid-cm{width:100%;border:0;border-collapse:separate;border-spacing:0;margin:0;font:500 16px/1.35 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.stApp table.ledger :is(td,th){border:0;border-bottom:1px solid var(--line);text-align:right;padding:11px 16px;background:white;vertical-align:middle;white-space:nowrap}
+.stApp table.ledger th:first-child{text-align:left;font-weight:700}
+.stApp table.ledger thead th,.stApp table.ledger tfoot :is(th,td){padding-block:14px;background:#fff3bf;color:var(--ink);font-weight:750;border:none}
+.stApp .ledger thead th:first-child{border-radius:9px 0 0 9px}
+.stApp .ledger thead th:last-child{border-radius:0 9px 9px 0}
+.stApp .ledger tbody tr:hover :is(th,td){background:#fffaf0}
+.stApp .compact table.ledger :is(td,th){padding:10px 12px;font-size:15px}
+.stApp .shares table.ledger :nth-child(2){text-align:left}
+.aname{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.aname img{object-fit:cover;border-radius:7px}
+.wide .withbar{min-width:180px;font-size:16px}
+.withbar .track{height:9px}
+.withbar .track span{background:var(--leaf)}
+.wide .ledger{min-width:690px}
+.wide .ledger th:first-child,.grid-cm th:first-child{position:sticky;left:0;z-index:1}
+.stApp .architecture .ledger :is(td,th){white-space:normal;text-align:left}
+.architecture .ledger{min-width:620px}
+.architecture .ledger td{width:40%}
+.matrix-zone{grid-template-columns:minmax(0,1.63fr) minmax(355px,1fr);gap:34px;padding:12px 0}
+.matrix-key{margin:0 0 12px;flex-wrap:wrap;gap:12px;font-size:14px}
+.matrix-key b{margin-right:auto;font:800 23px/1.2 var(--display);letter-spacing:-.02em}
+.matrix-key span:first-of-type:before{background:var(--leaf)}
+.stApp table.grid-cm{border-spacing:3px;font-size:13px;min-width:604px;table-layout:fixed}
+.stApp table.grid-cm :is(th,td){text-align:center;padding:0 2px;border:none;border-radius:5px;height:38px;vertical-align:middle}
+.stApp table.grid-cm th{background:#fff;color:var(--ink);font-weight:700}
+.stApp table.grid-cm th:first-child{width:88px;text-align:left}
+.grid-cm thead span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.grid-cm td:hover{outline:2px solid var(--ink)}
+.mistakes{margin-top:46px;background:#fffae6;padding:28px 22px 18px;border-radius:14px}
+.mistakes h3:after{content:"";display:block;margin-top:5px;width:104px;border-top:4px solid var(--gold);border-radius:50%;transform:rotate(-2deg)}
+.miss{display:grid;grid-template-columns:1fr 17px 1fr 32px;align-items:center;gap:6px;font-size:15px;font-weight:650;border-top:1px solid #e8dfbd;padding:14px 0}
+.miss .aname{gap:7px}
+.miss img{width:32px;height:32px}
+.miss :last-child{text-align:right}
+.miss.labels{font-size:13px;color:var(--muted);border:0;padding:24px 0 8px}
+.partition{grid-template-columns:1fr 2.1fr;align-items:center;padding:32px 0 8px}
+.ring{width:clamp(215px,23vw,280px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto}
+.ring>div{background:white;border-radius:50%;width:69%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;text-align:center;font:700 26px/1.1 Caveat,cursive}
+.ring b{font:800 clamp(30px,3vw,46px)/1 var(--display);letter-spacing:-.035em}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:30px 48px;padding-top:8px}
+.method>div{display:flex;gap:14px}
+.method>div>b{font:700 29px/1 Caveat,cursive;background:#fff1ad;width:46px;height:40px;display:grid;place-items:center;flex-shrink:0;transform:rotate(-5deg)}
+.stApp .method h3{font-size:22px}
+.stApp [data-testid=stWidgetLabel] p{font-weight:650}
+.stApp [data-testid=stSelectbox] .react-aria-ComboBox>[role=group]{border-radius:10px;background:#fff9e5}
+.stApp [data-testid=stRadio] label p{font-size:15px}
+@media(max-width:1050px){
+ .duet{gap:30px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+ .matrix-zone{grid-template-columns:minmax(0,1fr)}
+ .mistakes{margin-top:0}
+ .partition{gap:24px}
+ .stApp .ledger :is(td,th){padding-inline:10px}
+ .stApp .compact table.ledger :is(td,th){padding-inline:8px;font-size:14px}
+ .pair{grid-template-columns:80px 1fr}
+ .souvenirs{padding-right:2%}
+}
+@media(max-width:860px){
+ .duet,.method{grid-template-columns:minmax(0,1fr)}
+ .partition{grid-template-columns:1fr 2.4fr}
+ .ring{width:180px}
+ .stApp .shares table.ledger :is(td,th){font-size:14px;padding-inline:7px}
+ .album-title p{max-width:450px}
+}
+@media(max-width:710px){
+ .partition{grid-template-columns:minmax(0,1fr)}
+ .ring{width:190px}
+ .souvenirs span:first-child{display:none}
+ .album-title{padding:18px 0 32px}
+ .stApp .album-title h1{font-size:36px}
+ .stApp .album-title p{font-size:16px}
+ .duet,.partition{padding-top:16px}
+ .chapter{padding-top:26px;margin-top:12px}
+ .stApp .ledger :is(td,th){font-size:14px}
+ .wide .ledger{min-width:630px}
+ .wide .withbar{min-width:142px;font-size:14px}
+ .paper-scroll.wide th:first-child,.grid-cm th:first-child{box-shadow:3px 0 5px #271b0010}
+ .aname{gap:7px}
+ .aname img{width:30px;height:30px}
+ .barline,.pair>b{font-size:14px}
+ .pair{gap:4px}
+ .barline{gap:6px}
+ .mistakes{padding:18px 14px 6px}
+ .miss{font-size:14px;gap:2px}
+}
+@media(max-width:535px){
+ .album-title{display:block;position:relative;padding-top:20px}
+ .stApp .album-title h1{max-width:calc(100% - 92px);font-size:clamp(33px,8.5vw,43px);line-height:1.03;min-height:89px;display:grid;align-items:center}
+ .souvenirs{position:absolute;right:0;top:9px}
+ .souvenirs img{width:64px}
+ .souvenirs span{font-size:16px;padding:4px 4px 1px}
+ .souvenirs span:before{height:11px;top:-5px}
+ .stApp .album-title p{margin-top:12px}
+ .stApp .compact table.ledger :is(td,th){font-size:13px;padding:10px 4px}
+ .stApp .shares table.ledger :is(td,th){font-size:13px;padding:10px 5px;white-space:normal}
+ .slice{gap:4px}
+ .slice i{width:9px;height:9px}
+ .miss .aname{gap:4px}
+ .matrix-key b{flex-basis:100%}
+}
+@media(max-width:375px){.miss img{display:none}.miss{font-size:13px}.stApp .compact table.ledger :is(td,th){font-size:12px}}
+
+.stApp :is(.chapter,.duet,.partition,.captioned,.mistakes,.method) :is(h2,h3){margin:0}
+.stApp .method h3{padding-top:6px}
+.swipe{display:none}
+@media(max-width:800px){
+ .swipe{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+ .stApp .wide table.ledger :is(td,th){padding-inline:9px}
+}
