@@ -1,6 +1,13 @@
-# FaunaLens — Animals-10
+# FaunaLens — Klasifikasi hewan dari foto
 
-**Analisis Perbandingan Kinerja CNN dan MobileNetV2 untuk Klasifikasi Citra Sepuluh Jenis Hewan Menggunakan Dataset Animals-10**
+**[Buka live demo FaunaLens](https://uap-ml-novi.streamlit.app/)** · [Repositori GitHub](https://github.com/novittavn/uap-animals10-classification) · [Hasil evaluasi (CSV)](artifacts/comparison.csv)
+
+FaunaLens mengenali satu dari sepuluh jenis hewan dalam sebuah foto. Pengguna dapat membandingkan prediksi dua model pada foto yang sama dan melihat bagian gambar yang berkontribusi pada setiap prediksi.
+
+**Hasil utama.** Pada 3.927 foto uji, MobileNetV2 mengenali 3.797 foto dengan benar (96,69%) dan CNN sederhana mengenali 2.603 foto (66,28%). F1 makro masing-masing mencapai 96,46% dan 63,86%.
+
+**Judul proyek UAP**  
+Analisis Perbandingan Kinerja CNN dan MobileNetV2 untuk Klasifikasi Citra Sepuluh Jenis Hewan Menggunakan Dataset Animals-10
 
 | Identitas | Keterangan |
 |---|---|
@@ -11,156 +18,175 @@
 
 ## 1. Latar belakang dan tujuan
 
-Klasifikasi citra hewan merupakan salah satu penerapan computer vision yang perlu membedakan spesies dengan variasi pose, warna, ukuran, serta latar belakang. Proyek ini membandingkan CNN yang dilatih dari awal dengan MobileNetV2 berbasis transfer learning untuk mengukur perbedaan kemampuan klasifikasi pada 10 kelas. Hasil penelitian ditampilkan melalui web AI interaktif.
+Pose, pencahayaan, dan latar belakang dapat mengubah tampilan hewan dalam foto. Jumlah contoh untuk tiap jenis hewan juga berbeda. Sebagai contoh, dataset ini memuat 4.863 foto anjing dan 1.446 foto gajah. Akurasi keseluruhan dapat menyamarkan kesalahan pada kelas dengan sedikit foto.
 
-**Pertanyaan eksperimen:** Model mana yang memiliki macro F1-score lebih baik pada data uji yang sama? Bagaimana perbedaan accuracy, precision, recall, waktu pelatihan, jumlah parameter, ukuran model, dan kesalahan antar kelas?
+Proyek ini membandingkan CNN sederhana yang belajar dari awal dengan MobileNetV2 yang memanfaatkan bobot pralatih ImageNet. Pertanyaan utamanya adalah model mana yang menghasilkan **F1 makro tertinggi** ketika diuji pada foto yang sama. F1 makro memberi bobot yang sama kepada setiap kelas. Analisis juga mencakup jenis hewan yang sering tertukar, waktu pelatihan, dan ukuran model.
 
-## 2. Dataset
+## 2. Mencoba aplikasi
 
-- Sumber asli: [Animals-10 (Kaggle, alessiocorrado99)](https://www.kaggle.com/datasets/alessiocorrado99/animals10).
-- Unduh versi asli, bukan versi hasil pembersihan pihak ketiga.
-- Ada 10 kategori dan 26.179 citra valid berdasarkan eksperimen yang telah selesai. Modul UAP mensyaratkan 5.000 gambar (3.000 jika tidak dapat menemukan 5.000) dan minimal 3 kelas.
-- Folder label asli menggunakan bahasa Italia, dipetakan ke label Inggris lalu Bahasa Indonesia.
+[Buka FaunaLens di Streamlit Community Cloud](https://uap-ml-novi.streamlit.app/) untuk mencoba aplikasi tanpa instalasi.
 
-| Folder | Label | Bahasa Indonesia |
+1. Pilih satu foto contoh di beranda untuk langsung membandingkan kedua model. Untuk memakai foto sendiri, pilih **Unggah foto** atau **Buka kamera**. Aplikasi menerima berkas JPG, JPEG, PNG, dan WebP hingga 10 MB.
+2. Pilih **CNN**, **MobileNetV2**, atau **Bandingkan keduanya**. Aktifkan **Tampilkan Grad-CAM** jika ingin melihat area yang memengaruhi prediksi, lalu klik **Klasifikasikan foto**.
+3. Baca skor tiap kelas. Pada Grad-CAM, warna hangat menunjukkan area yang berkontribusi positif terhadap skor kelas teratas. Area tersebut bisa mencakup latar belakang.
+4. Buka **Evaluasi model** untuk melihat kurva akurasi dan loss, matriks kesalahan, serta skor per kelas. Buka **Dataset** untuk memeriksa pembagian foto per jenis hewan. Tabel hasil dapat diunduh dalam format CSV.
+
+> **Batas prediksi.** Setiap model selalu memilih satu dari sepuluh kelas, termasuk saat foto berisi objek di luar dataset. Skor pada satu foto berbeda dari akurasi pada seluruh data uji. Jika skor tertinggi di bawah 60%, aplikasi menampilkan peringatan.
+
+Gambar beranda dan contoh dibuat khusus untuk antarmuka menggunakan generator gambar. Gambar tersebut tidak masuk dalam data latih, validasi, atau uji.
+
+## 3. Instalasi dan penggunaan lokal
+
+Model terlatih tersedia di [folder hasil eksperimen](artifacts/README.md). Aplikasi dapat dijalankan dengan CPU tanpa mengunduh dataset mentah atau melatih ulang model.
+
+### Windows dan PowerShell
+
+Siapkan Git serta Python 3.13 64-bit. Jalankan perintah berikut untuk mengambil proyek. Jika repositori sudah ada di laptop, langsung buka terminal di folder yang memuat `app.py`.
+
+```powershell
+git clone https://github.com/novittavn/uap-animals10-classification.git
+Set-Location uap-animals10-classification
+```
+
+Buat lingkungan virtual dan instal pustaka dari [requirements.txt](requirements.txt). Lokasi lingkungan virtual yang pendek membantu menghindari batas panjang jalur Windows saat memasang TensorFlow.
+
+```powershell
+python -m venv "$HOME\fl313"
+& "$HOME\fl313\Scripts\python.exe" -m pip install --upgrade pip
+& "$HOME\fl313\Scripts\python.exe" -m pip install -r requirements.txt
+```
+
+Untuk menjalankan aplikasi sekarang atau pada sesi berikutnya, gunakan perintah ini dari direktori proyek.
+
+```powershell
+& "$HOME\fl313\Scripts\python.exe" -m streamlit run app.py
+```
+
+Buka alamat lokal yang muncul di terminal, biasanya [http://localhost:8501](http://localhost:8501). Tekan `Ctrl+C` untuk menghentikan server.
+
+### Linux dan macOS
+
+Dari direktori proyek dengan Python 3.12 atau 3.13, jalankan perintah berikut.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
+```
+
+## 4. Dataset dan persiapan citra
+
+Sumber data adalah [Animals-10 dari alessiocorrado99 di Kaggle](https://www.kaggle.com/datasets/alessiocorrado99/animals10). Sebanyak **26.179 foto asli dari 10 kelas** lolos pemeriksaan. Nama folder berbahasa Italia dipetakan ke label model dalam bahasa Inggris dan ditampilkan dalam bahasa Indonesia.
+
+| Hewan | Folder asli | Label model | Jumlah foto |
+|---|---|---|---:|
+| Kupu-kupu | `farfalla` | `butterfly` | 2.112 |
+| Kucing | `gatto` | `cat` | 1.668 |
+| Ayam | `gallina` | `chicken` | 3.098 |
+| Sapi | `mucca` | `cow` | 1.866 |
+| Anjing | `cane` | `dog` | 4.863 |
+| Gajah | `elefante` | `elephant` | 1.446 |
+| Kuda | `cavallo` | `horse` | 2.623 |
+| Domba | `pecora` | `sheep` | 1.820 |
+| Laba-laba | `ragno` | `spider` | 4.821 |
+| Tupai | `scoiattolo` | `squirrel` | 1.862 |
+| **Total** | | | **26.179** |
+
+### Pembagian data
+
+[Kode praproses](data_utils.py) memeriksa berkas dengan Pillow dan mencari duplikat identik melalui SHA-256. Pada eksperimen ini, tidak ditemukan foto rusak, duplikat identik, atau konflik label pada berkas identik. Foto yang berbeda secara byte tetapi terlihat sangat mirip masih mungkin tersisa.
+
+Kedua model menggunakan daftar foto yang sama dari `artifacts/split_manifest.csv`. Pembagian berstrata dengan seed 42 menjaga proporsi tiap jenis hewan di setiap kelompok.
+
+| Kelompok | Jumlah foto | Porsi | Fungsi |
+|---|---:|---:|---|
+| Latih | 18.325 | 70% | Memperbarui bobot model |
+| Validasi | 3.927 | 15% | Menyesuaikan laju belajar dan memilih bobot terbaik |
+| Uji | 3.927 | 15% | Mengukur kinerja akhir setelah bobot dipilih |
+
+Setiap foto dikoreksi orientasinya, dikonversi ke RGB, lalu diubah ukurannya menjadi 224 × 224 piksel dengan interpolasi bilinear. Saat pelatihan, model menerapkan pembalikan horizontal, rotasi acak (faktor 0,07), dan zoom acak (faktor 0,1). Transformasi berjalan saat batch diproses dan tidak menambah salinan permanen. Jumlah 26.179 hanya menghitung foto asli. Augmentasi acak dinonaktifkan saat validasi, pengujian, dan prediksi web.
+
+[Rincian jumlah foto dan konfigurasi eksperimen](artifacts/dataset_summary.json)
+
+## 5. Arsitektur dan pelatihan
+
+Kedua pendekatan menggunakan jaringan saraf konvolusional. Sebutan **CNN** pada antarmuka merujuk pada model sederhana empat blok. MobileNetV2 memakai transfer learning dengan ekstraktor fitur yang dibekukan.
+
+| Komponen | CNN sederhana | MobileNetV2 |
 |---|---|---|
-| farfalla | butterfly | Kupu-kupu |
-| gatto | cat | Kucing |
-| gallina | chicken | Ayam |
-| mucca | cow | Sapi |
-| cane | dog | Anjing |
-| elefante | elephant | Gajah |
-| cavallo | horse | Kuda |
-| pecora | sheep | Domba |
-| ragno | spider | Laba-laba |
-| scoiattolo | squirrel | Tupai |
+| Bobot awal | Acak | ImageNet |
+| Masukan | RGB 224 × 224 × 3 | RGB 224 × 224 × 3 |
+| Normalisasi dalam model | x / 255 | x / 127,5 − 1 |
+| Ekstraktor fitur | Empat blok Conv2D 3 × 3 dengan 32, 64, 128, dan 256 filter | MobileNetV2 tanpa lapisan klasifikasi ImageNet |
+| Lapisan yang dilatih | Seluruh lapisan dengan bobot yang dapat dilatih | Lapisan klasifikasi akhir, sebanyak 12.810 parameter |
 
-## 3. Metodologi dan skenario pengujian
+CNN sederhana menggunakan batch normalization dan ReLU pada tiap blok, serta max pooling pada tiga blok pertama. Kedua model merangkum peta fitur dengan global average pooling, lalu memakai dropout 25%, lapisan Dense dengan sepuluh keluaran, dan softmax. Aplikasi mengirim piksel dalam rentang 0–255 karena model sudah memuat normalisasi masing-masing.
 
-1. Scan seluruh folder kelas, validasi file dengan PIL, dan hapus file dengan hash SHA-256 identik. Jika hash yang sama berlabel berbeda, gambar tersebut dikeluarkan. Near-duplicate yang berbeda secara byte belum diuji.
-2. Pembagian stratified 70% train, 15% validation, 15% test, seed=42. Kedua model memakai **manifest yang sama**; tidak melakukan split per model.
-3. Resize 224×224 RGB, augmentasi on-the-fly pada training saja (flip horizontal, rotasi kecil, zoom). Tiap iterasi menerapkan satu transformasi gabungan per citra asli, tidak menambah file statis. Ini bukan augmentasi untuk menggandakan ukuran dataset; rasio file asli:salinan statis tetap 1:0.
-4. CNN menerima piksel 0–255 lalu rescale ke 0–1. MobileNetV2 menerima nilai 0–255 lalu rescale ke -1–1 sesuai preprocessing ImageNet. Transformasi ini disimpan **di dalam model**, sehingga aplikasi tidak melakukan normalisasi ganda.
-5. Kedua model menggunakan classifier GlobalAveragePooling2D, dropout 0,25, dense 10 dan softmax; Adam 0,001, sparse categorical crossentropy, batch 32, maks. 20 epoch, reduce LR dan early stopping validation loss (patience 4).
-6. Evaluasi checkpoint terbaik berdasarkan validation loss di test set yang tidak digunakan untuk training atau pemilihan checkpoint. Macro F1 menjadi metrik utama, bersama accuracy, macro precision, macro recall, weighted F1, confusion matrix dan laporan kelas. Waktu training, ukuran model, dan parameter turut ditampilkan.
-
-| Skenario | CNN | MobileNetV2 |
-|---|---|---|
-| Bobot awal | Random | ImageNet |
-| Ekstraktor | Empat blok konvolusi 32/64/128/256 | Backbone MobileNetV2 tanpa top; dibekukan |
-| Yang dilatih | Semua layer trainable | Classifier saja (feature extraction) |
-| Input | 224×224×3 | 224×224×3 |
-| Split & evaluasi | Manifest yang sama | Manifest yang sama |
-
-Perbandingan ini menguji dua pendekatan praktis (from scratch vs pretrained), bukan mengisolasi efek arsitektur saja. Jika MobileNetV2 lebih unggul, bobot pralatih juga dapat berkontribusi. Eksperimen awal tidak melakukan fine-tuning; peningkatan opsional bisa diuji terpisah menggunakan validation set, tidak memilih hyperparameter berdasarkan test set.
-
-## 4. Training ulang (opsional)
-
-**Model hasil training Colab telah disertakan. Tidak perlu mengulang training untuk memakai web.** Jika ingin mereproduksi eksperimen di Colab, gunakan `Training_Animals10_Novita_Colab.ipynb` dan ZIP dataset di Drive. Alternatifnya, gunakan Kaggle:
-
-1. Buka [dataset Animals-10](https://www.kaggle.com/datasets/alessiocorrado99/animals10) dan buat notebook Kaggle atau impor `Training_Animals10.ipynb`.
-2. Tambahkan dataset Animals-10 lewat **Add Input**. Pilih accelerator GPU. Aktifkan Internet jika bobot ImageNet belum tersedia di cache (MobileNetV2 membutuhkannya).
-3. Jalankan semua cell dari atas ke bawah. Cell konfigurasi otomatis mencari dataset di `/kaggle/input`; ubah `DATA_DIR` jika diperlukan.
-4. Setelah training selesai, notebook menampilkan tabel dan grafik hasil asli serta membuat `/kaggle/working/FaunaLens_artifacts.zip`.
-5. Unduh ZIP hasil, ekstrak folder `artifacts/` ke direktori proyek ini (ganti file dengan output hasil training). Jangan mengunduh bobot ImageNet secara manual atau mengubah arsitektur tanpa memperbarui eksperimen.
-
-## 5. Cara menjalankan di Windows (VS Code)
-
-Ekstrak ZIP ke lokasi singkat seperti `C:\FaunaLens_Novita` untuk menghindari batas panjang path Windows saat memasang TensorFlow. Buka PowerShell di folder yang berisi `app.py`. Jika sudah ada lingkungan virtual yang berfungsi, langsung jalankan web dengan interpreter tersebut.
-
-Gunakan Python 3.12 (64-bit). Dependensi TensorFlow 2.22.0 dan Keras 3.15.1 sesuai versi yang tercatat pada hasil training Colab. Aplikasi prediksi dapat berjalan pada CPU. Untuk training GPU, gunakan Colab atau lingkungan GPU yang sesuai.
-
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install --upgrade pip
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-**Jika ingin melakukan training lokal:** unduh dataset dari Kaggle, ekstrak ke `data/` (misalnya `data/raw-img/cane/...`). Kemudian:
-
-```powershell
-.venv\Scripts\python.exe train.py --data-dir data
-```
-
-Karena hasil training sudah disertakan di `artifacts/`, langsung jalankan aplikasi:
-
-```powershell
-.venv\Scripts\python.exe -m streamlit run app.py
-```
+[Program pelatihan](train.py) menggunakan Adam dengan laju belajar awal 0,001, loss `sparse_categorical_crossentropy`, batch hingga 32 foto, dan batas 20 epoch. Jika loss validasi tidak membaik selama dua epoch, laju belajar dikurangi setengah hingga batas bawah 0,000001. Pelatihan berhenti lebih awal setelah empat epoch tanpa perbaikan. Untuk pengujian, program memuat kembali checkpoint dengan loss validasi terendah.
 
 ## 6. Hasil dan analisis
 
-**Status: kedua model telah dilatih dan dievaluasi di Colab pada 27 Desember 2026.** Seluruh hasil aktual disertakan di `artifacts/`. Tab Evaluasi menampilkan grafik perbandingan, learning curve, confusion matrix, dan precision/recall/F1 tiap kelas.
+Kedua model dilatih di Google Colab pada 27 Desember 2026. Hasil berikut berasal dari eksperimen `20261227_043948_636535` dengan **3.927 foto uji yang sama**.
 
-| Metrik pada test set (3.927 citra) | CNN | MobileNetV2 |
+| Metrik | CNN sederhana | MobileNetV2 |
 |---|---:|---:|
-| Accuracy | 66,28% | 96,69% |
-| Precision macro | 65,31% | 96,38% |
-| Recall macro | 66,29% | 96,56% |
-| F1 macro | 63,86% | 96,46% |
-| Epoch dijalankan | 16 | 20 |
-| Best epoch (validation loss) | 12 | 18 |
-| Waktu pelatihan (detik) | 1906,53 | 1452,10 |
-| Parameter | 392.426 | 2.270.794 |
-| Ukuran model (MB) | 4,80 | 9,80 |
+| Prediksi benar | 2.603 | 3.797 |
+| Prediksi salah | 1.324 | 130 |
+| Akurasi | 66,28% | **96,69%** |
+| Precision makro | 65,31% | **96,38%** |
+| Recall makro | 66,29% | **96,56%** |
+| F1 makro | 63,86% | **96,46%** |
+| F1 berbobot | 66,36% | **96,70%** |
+| Epoch terbaik / dijalankan | 12 / 16 | 18 / 20 |
+| Waktu pelatihan | 31 menit 47 detik | 24 menit 12 detik |
+| Parameter total | 392.426 | 2.270.794 |
+| Ukuran model | 4,80 MB | 9,80 MB |
 
-MobileNetV2 unggul dengan selisih akurasi 30,40 poin persentase dan macro F1 32,61 poin persentase. Total data 26.179 citra: 18.325 training, 3.927 validation, dan 3.927 test. Hasil ini berasal dari satu pembagian data; tidak mengukur generalisasi pada dataset eksternal.
+### Apa yang membedakan hasil kedua model?
 
-Sumber hasil: `comparison.csv`, `dataset_summary.json` dan file evaluasi lainnya dari run Colab `20261227_043948_636535`. Model merupakan checkpoint asli, tidak dilatih ulang maupun dimodifikasi.
+- **Kinerja keseluruhan.** MobileNetV2 menghasilkan 1.194 prediksi benar lebih banyak. Berdasarkan [nilai asli sebelum pembulatan](artifacts/comparison.csv), selisih akurasi mencapai 30,40 poin persentase dan selisih F1 makro mencapai 32,61 poin persentase.
+- **Kinerja per kelas.** F1 MobileNetV2 lebih tinggi pada seluruh kelas. Nilai tertingginya terdapat pada gajah (99,07%) dan terendah pada sapi (92,58%). Lihat laporan [CNN](artifacts/cnn_report.csv) dan [MobileNetV2](artifacts/mobilenetv2_report.csv).
+- **Kesalahan prediksi.** Pada [matriks CNN](artifacts/cnn_confusion.csv), 101 foto laba-laba diprediksi sebagai kupu-kupu. Pada [matriks MobileNetV2](artifacts/mobilenetv2_confusion.csv), kesalahan terbanyak adalah 14 foto anjing diprediksi sebagai kuda. Baris menunjukkan kelas asli dan kolom menunjukkan prediksi.
+- **Perubahan selama latihan.** Pada [CNN](artifacts/cnn_history.csv), akurasi latih naik dari 67,54% pada epoch 12 menjadi 70,18% pada epoch 16, sedangkan akurasi validasi turun dari 67,28% menjadi 53,48%. Pola ini mengindikasikan potensi overfitting. Checkpoint yang dipakai berasal dari epoch 12. Pada [MobileNetV2](artifacts/mobilenetv2_history.csv), loss validasi mencapai nilai terendah pada epoch 18.
+- **Biaya komputasi.** Berkas MobileNetV2 lebih besar, tetapi waktu latihnya lebih singkat dalam eksperimen ini. Pembekuan ekstraktor fitur membatasi jumlah parameter yang diperbarui. Waktu prediksi per foto dan konsumsi memori belum diukur.
 
-Jelaskan hasil kepada asisten praktikum:
+**Kesimpulan.** MobileNetV2 memberikan hasil terbaik untuk sepuluh kelas pada pembagian data ini. Karena arsitektur dan bobot awal berbeda, eksperimen ini belum memisahkan kontribusi masing-masing faktor. Pengujian pada dataset eksternal masih diperlukan untuk menilai kemampuan model menghadapi kondisi baru.
 
-- Model yang memperoleh macro F1 tertinggi dan selisih accuracy/macro F1 dalam poin persentase, berdasarkan tabel aktual.
-- Kelas dengan F1 rendah dan pasangan kelas yang sering tertukar, berdasarkan confusion matrix.
-- Indikasi overfit: training accuracy meningkat tetapi validation loss memburuk; lihat kurva aktual.
-- Trade-off kualitas, jumlah parameter, waktu training, dan ukuran checkpoint; jangan menyimpulkan MobileNetV2 selalu lebih cepat karena perbedaan perangkat keras atau epoch.
-- Grad-CAM menyorot area berkontribusi positif pada logit kelas teratas; bukan bukti lokalisasi anatomis atau penjelasan sebab-akibat.
+## 7. Reproduksi eksperimen dan pengujian
 
-## 7. Fitur web
+Pelatihan ulang bersifat opsional. Gunakan dataset asli dari Kaggle dan pilih salah satu cara berikut.
 
-Dari beranda, pilih **Unggah foto** atau **Buka kamera**, pilih model, lalu tekan **Klasifikasikan foto**. Klik salah satu dari sepuluh gambar contoh untuk langsung menjalankan kedua model. Gambar utama dan contoh dibuat dengan generator gambar khusus untuk antarmuka dan tidak masuk ke data latih atau data uji. Hasil prediksi contoh dihitung langsung oleh model.
+- **Google Colab** — Buka [notebook Colab](Training_Animals10_Novita_Colab.ipynb), simpan arsip dataset di Google Drive, sesuaikan `ZIP_PATH`, lalu jalankan sel secara berurutan.
+- **Kaggle** — Impor [notebook Kaggle](Training_Animals10.ipynb), tambahkan Animals-10 melalui **Add Input**, dan jalankan seluruh sel. Aktifkan internet jika perlu mengunduh bobot awal ImageNet.
+- **Lokal** — Ikuti [petunjuk folder data](data/README.md). Contoh PowerShell berikut menyimpan hasil baru di folder terpisah agar checkpoint yang dipakai aplikasi tetap utuh.
 
-### Grafik dan tabel
-
-- Di **Evaluasi model**, pilih akurasi atau loss pada kurva. Pilih model untuk melihat matriks dalam jumlah foto atau persentase per baris, contoh jenis hewan yang sering tertukar, dan rincian F1. File CSV skor berasal dari laporan asli model yang dipilih.
-- Di **Dataset**, diagram menunjukkan jumlah dan porsi data latih, validasi, dan uji. Rincian per hewan dihitung dari `artifacts/split_manifest.csv` dan dicocokkan dengan `dataset_summary.json`. Panjang batang mengikuti jumlah foto relatif terhadap kelas terbesar. CSV pembagian mengikuti urutan tampilan.
-- Jika memperbarui FaunaLens versi Album, salin `app.py`, `album_reports.py` dan `static/reports.css` ke posisi yang sama. Pertahankan folder `artifacts/` beserta modelnya. Tidak ada paket tambahan atau pelatihan ulang.
-
-Folder `static/` dan `.streamlit/config.toml` harus ikut disalin. Jalankan Streamlit dari direktori yang berisi `app.py` supaya aset lokal dimuat. Tipografi menggunakan Bricolage Grotesque, DM Sans, dan Caveat dengan lisensi di `static/fonts/`.
-
-- Upload gambar dan pengambilan foto melalui kamera.
-- Prediksi CNN, MobileNetV2, atau keduanya pada satu citra.
-- Probabilitas 10 kelas, peringatan jika probabilitas tertinggi rendah, dan Grad-CAM.
-- Halaman evaluasi aktual dengan grafik interaktif, confusion matrix, dan unduh CSV.
-- Profil dataset dan langkah eksperimen.
-
-## 8. Deployment dan GitHub
-
-1. Buat repository GitHub baru (contoh `faunalens-animals10`). Pastikan `app.py`, `album_reports.py`, `static/`, `.streamlit/config.toml`, `data_utils.py`, `train.py`, `requirements.txt`, `README.md`, notebook, serta `artifacts/` hasil eksperimen ikut di-commit. Data mentah diabaikan oleh `.gitignore`.
-2. Masuk [Streamlit Community Cloud](https://share.streamlit.io/), pilih repository, branch, lalu main file `app.py`. Jika diminta, pilih Python 3.12 di Advanced settings.
-3. Setelah aplikasi berjalan, uji prediksi untuk masing-masing model dan akses dari perangkat lain.
-4. Isi dua tautan berikut dengan link aktual dan salin ke spreadsheet UAP.
-
-- GitHub: **belum dibuat**
-- Live demo: **belum di-deploy**
-
-> Jangan memasukkan credential/token Kaggle atau file besar dataset ke GitHub. Jika model terlalu besar untuk GitHub, gunakan penyimpanan yang didukung deployment dan sesuaikan loading model.
-
-## 9. Struktur proyek
-
+```powershell
+& "$HOME\fl313\Scripts\python.exe" train.py --data-dir data --output artifacts_baru
 ```
-FaunaLens_Novita/
-├── app.py                     # Navigasi dan prediksi Streamlit
-├── album_reports.py           # Grafik dan tabel Evaluasi model dan Dataset
-├── train.py                   # training, checkpoint, metrics
-├── data_utils.py              # validation, label mapping, split
-├── Training_Animals10.ipynb   # notebook self-contained
-├── requirements.txt
-├── identitas.md
-├── static/                    # CSS, ilustrasi WebP, dan font lokal
-├── .streamlit/config.toml
-├── data/README.md
-├── Training_Animals10_Novita_Colab.ipynb # notebook Colab
-├── artifacts/                 # model Keras dan evaluasi aktual
-└── tests/test_data_utils.py
+
+Untuk memeriksa pembagian data, konsistensi metrik, pemuatan model, prediksi, dan Grad-CAM, jalankan pengujian dari direktori proyek.
+
+```powershell
+& "$HOME\fl313\Scripts\python.exe" -m unittest discover -s tests -v
+& "$HOME\fl313\Scripts\python.exe" tests/smoke_app.py
 ```
+
+## 8. Struktur proyek dan deployment
+
+| Lokasi | Fungsi |
+|---|---|
+| [app.py](app.py) | Beranda, unggahan, kamera, prediksi, dan Grad-CAM |
+| [album_reports.py](album_reports.py) | Grafik dan tabel evaluasi model serta dataset |
+| [data_utils.py](data_utils.py) dan [train.py](train.py) | Praproses, pembagian data, pelatihan, dan evaluasi |
+| [artifacts/](artifacts/README.md) | Model Keras, prediksi, riwayat pelatihan, dan metrik |
+| [requirements.txt](requirements.txt) | Versi TensorFlow, Keras, Streamlit, dan pustaka pendukung |
+| `static/` dan [konfigurasi Streamlit](.streamlit/config.toml) | Gambar, font, CSS, dan pengaturan penyajian aset lokal |
+| [Tes data](tests/test_data_utils.py), [tes hasil](tests/test_artifacts.py), dan [tes aplikasi](tests/smoke_app.py) | Pemeriksaan data, hasil eksperimen, dan alur prediksi |
+
+FaunaLens berjalan di Streamlit Community Cloud dari branch `main` dengan berkas utama `app.py`. Model `artifacts/cnn.keras` dan `artifacts/mobilenetv2.keras` tersedia di repositori.
+
+**Tautan pengumpulan UAP**
+
+- **GitHub** — [github.com/novittavn/uap-animals10-classification](https://github.com/novittavn/uap-animals10-classification)
+- **Live demo** — [uap-ml-novi.streamlit.app](https://uap-ml-novi.streamlit.app/)
