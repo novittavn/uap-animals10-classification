@@ -198,6 +198,7 @@ def evaluate(nav):
     title('evaluation',nav,'Evaluasi model',
           f'Dari <b>{num(n)} foto uji</b> yang sama, MobileNetV2 mengenali hewan dengan benar pada <b>{hits["MobileNetV2"]} foto</b> dan CNN pada <b>{hits["CNN"]} foto</b>.',
           ['cat','dog'])
+    st.caption('Skor di halaman ini mengukur klasifikasi 10 kelas sebelum penyaringan Unknown. Kemampuan menolak foto di luar kelas belum diukur pada data uji ini.')
     winner = df.f1_macro.idxmax()
     best = ('Kedua model memiliki F1 makro yang sama.' if np.isclose(*df.f1_macro)
             else f'<b>{winner}</b> meraih F1 makro tertinggi ({pct(df.loc[winner,"f1_macro"])}).')

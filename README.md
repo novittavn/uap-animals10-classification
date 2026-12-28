@@ -2,7 +2,7 @@
 
 **[Buka live demo FaunaLens](https://uap-ml-novi.streamlit.app/)** · [Repositori GitHub](https://github.com/novittavn/uap-animals10-classification) · [Hasil evaluasi (CSV)](artifacts/comparison.csv)
 
-FaunaLens mengenali satu dari sepuluh jenis hewan dalam sebuah foto. Pengguna dapat membandingkan prediksi dua model pada foto yang sama dan melihat bagian gambar yang berkontribusi pada setiap prediksi.
+FaunaLens mengenali sepuluh jenis hewan dan menampilkan **Unknown** jika bukti visual atau skor prediksi terlalu rendah. Pengguna dapat membandingkan prediksi dua model pada foto yang sama dan melihat bagian gambar yang berkontribusi pada setiap prediksi.
 
 **Hasil utama.** Pada 3.927 foto uji, MobileNetV2 mengenali 3.797 foto dengan benar (96,69%) dan CNN sederhana mengenali 2.603 foto (66,28%). F1 makro masing-masing mencapai 96,46% dan 63,86%.
 
@@ -31,7 +31,16 @@ Proyek ini membandingkan CNN sederhana yang belajar dari awal dengan MobileNetV2
 3. Baca skor tiap kelas. Pada Grad-CAM, warna hangat menunjukkan area yang berkontribusi positif terhadap skor kelas teratas. Area tersebut bisa mencakup latar belakang.
 4. Buka **Evaluasi model** untuk melihat kurva akurasi dan loss, matriks kesalahan, serta skor per kelas. Buka **Dataset** untuk memeriksa pembagian foto per jenis hewan. Tabel hasil dapat diunduh dalam format CSV.
 
-> **Batas prediksi.** Setiap model selalu memilih satu dari sepuluh kelas, termasuk saat foto berisi objek di luar dataset. Skor pada satu foto berbeda dari akurasi pada seluruh data uji. Jika skor tertinggi di bawah 60%, aplikasi menampilkan peringatan.
+### Kapan hasilnya Unknown?
+
+**Unknown** berarti FaunaLens belum dapat menentukan jenis hewan. Coba ambil foto yang lebih dekat, terang, dan hanya memuat satu hewan. Buka **Alasan hasil** untuk melihat skor yang menyebabkan penolakan. Grafik probabilitas dan Grad-CAM hanya muncul untuk prediksi yang diterima.
+
+Aplikasi memakai [dua pemeriksaan](rejection.py) saat memproses foto. Model tetap memiliki sepuluh kelas dan menggunakan bobot yang sama.
+
+1. **Kecocokan visual.** Untuk semua mode, termasuk CNN saja, aplikasi mengambil fitur MobileNetV2 sebelum lapisan klasifikasi. Aplikasi menghitung kemiripan kosinus antara vektor fitur dan vektor bobot kelas teratas MobileNetV2 setelah mengurangi rata-rata bobot antarkelas. Skor di bawah 0,125 membuat semua hasil menjadi Unknown. Skor ini bukan probabilitas.
+2. **Keyakinan tiap model.** Jika ciri foto lolos, aplikasi memeriksa skor softmax tertinggi masing-masing model. Skor di bawah 35% untuk CNN atau 80% untuk MobileNetV2 menghasilkan Unknown pada model tersebut. Pada CNN, skor yang diterima tetapi masih di bawah 60% disertai peringatan.
+
+Ambang awal ini bersifat eksperimental. Penentuannya mempertimbangkan sebaran skor pada hasil uji lama dan contoh terbatas, termasuk foto hewan, objek lain, serta wajah. Foto hewan bisa ditolak dan objek lain bisa lolos. Angka evaluasi 10 kelas di bawah berasal dari eksperimen awal sebelum penyaringan. Untuk mengukur kemampuan menolak foto asing, diperlukan pengujian terpisah pada foto baru dari dalam dan luar kelas. Periksa kembali ambang jika mengganti bobot model.
 
 Gambar beranda dan contoh dibuat khusus untuk antarmuka menggunakan generator gambar. Gambar tersebut tidak masuk dalam data latih, validasi, atau uji.
 
@@ -177,6 +186,7 @@ Untuk memeriksa pembagian data, konsistensi metrik, pemuatan model, prediksi, da
 | Lokasi | Fungsi |
 |---|---|
 | [app.py](app.py) | Beranda, unggahan, kamera, prediksi, dan Grad-CAM |
+| [rejection.py](rejection.py) dan [tes penyaringan](tests/test_rejection.py) | Kecocokan visual, ambang keyakinan, dan pengujian keputusan Unknown |
 | [album_reports.py](album_reports.py) | Grafik dan tabel evaluasi model serta dataset |
 | [data_utils.py](data_utils.py) dan [train.py](train.py) | Praproses, pembagian data, pelatihan, dan evaluasi |
 | [artifacts/](artifacts/README.md) | Model Keras, prediksi, riwayat pelatihan, dan metrik |

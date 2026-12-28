@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import plotly.express as px
+from rejection import (MIN_ALIGNMENT, MIN_CONFIDENCE, checked_probabilities,
+                       feature_alignment, rejection_reason)
 from album_reports import evaluate, data_page, MODELS
 from PIL import Image, ImageOps, UnidentifiedImageError
 from data_utils import CLASSES, INDONESIAN, IMAGE_SIZE
@@ -67,9 +69,49 @@ def predict(model, arr):
     return np.asarray(model(arr, training=False))[0]
 
 
+@st.cache_resource(show_spinner=False)
+def mobile_probe(modified):
+    """Return both the embedding and probabilities in a single frozen forward pass."""
+    import tensorflow as tf
+    model = load_model('mobilenetv2', modified)
+    head = model.get_layer('logits')
+    probe = tf.keras.Model(model.inputs[0], [head.input, model.output])
+    return probe, head.kernel.numpy()
+
+
+def identify(arr, choice, cam):
+    # The same visual check runs for uploads, camera, samples, and CNN-only mode.
+    stamp = (ART / 'mobilenetv2.keras').stat().st_mtime_ns
+    probe, kernel = mobile_probe(stamp)
+    features, output = probe(arr, training=False)
+    mobile = checked_probabilities(output[0], len(CLASSES))
+    alignment = feature_alignment(features[0], kernel, int(mobile.argmax()))
+    results = {}
+    for display, key in MODELS.items():
+        if choice not in [display, 'Bandingkan keduanya']:
+            continue
+        try:
+            model = load_model(key, (ART / f'{key}.keras').stat().st_mtime_ns)
+            probs = mobile if key == 'mobilenetv2' else checked_probabilities(
+                predict(model, arr), len(CLASSES))
+            top = int(probs.argmax())
+            reason = rejection_reason(key, probs[top], alignment)
+            result = dict(probs=probs, top=top, alignment=alignment, reason=reason,
+                          overlay=None, cam_note=None)
+            if cam and not reason:
+                try:
+                    result['overlay'] = grad_cam(model, arr, top)
+                except (RuntimeError, ValueError) as exc:
+                    result['cam_note'] = str(exc)
+            results[key] = result
+        except Exception as exc:
+            results[key] = {'error': str(exc)}
+    return results
+
+
 def grad_cam(model, arr, class_id):
     import tensorflow as tf
-    cam_model = tf.keras.Model(model.inputs, [model.get_layer('cam_features').output, model.get_layer('logits').output])
+    cam_model = tf.keras.Model(model.inputs[0], [model.get_layer('cam_features').output, model.get_layer('logits').output])
     tensor = tf.convert_to_tensor(arr, dtype=tf.float32)
     with tf.GradientTape() as tape:
         tape.watch(tensor)
@@ -108,7 +150,7 @@ def species_list():
         label=INDONESIAN[c]
         cards.append(f'<a class="sample" href="?page=sample&amp;animal={c}" target="_self" aria-label="Coba klasifikasi {label.lower()}"><img src="app/static/animals/{c}.webp" alt="" loading="lazy" width="360" height="360"><span>{label}</span></a>')
     render_html('<section aria-label="Contoh hewan" class="prints">'+''.join(cards)+'</section>')
-    st.caption('Gambar contoh dibuat untuk demo. Model selalu memilih salah satu dari 10 kelas, termasuk saat objek di foto tidak termasuk di dalamnya.')
+    st.caption('Foto contoh tersedia untuk demo. Jika ciri foto kurang cocok atau model kurang yakin, hasilnya ditampilkan sebagai Unknown.')
 
 
 def home_hero():
@@ -127,7 +169,7 @@ def home_hero():
 
 def help_page():
     page_head('Panduan foto','Untuk hasil yang lebih mudah dibaca, pilih satu hewan sebagai fokus foto.')
-    st.markdown('''### Memilih foto
+    st.markdown(f'''### Memilih foto
 Pastikan wajah atau tubuh hewan terlihat jelas dan cukup terang. Hindari foto beberapa hewan sekaligus. Gunakan JPG, PNG, atau WebP hingga 10 MB.
 
 ### Mengambil gambar
@@ -135,6 +177,11 @@ Izinkan akses kamera di browser, arahkan ke hewan, lalu ambil foto. Jika kamera 
 
 ### Membaca prediksi
 Pilih **Bandingkan keduanya** untuk melihat hasil CNN dan MobileNetV2 pada foto yang sama. Persentase menyatakan probabilitas yang diberikan model. Skor tinggi tetap bisa salah, terutama untuk objek di luar sepuluh kelas.
+
+### Mengapa hasilnya Unknown?
+FaunaLens memeriksa kecocokan ciri visual dengan MobileNetV2 untuk semua pilihan model, termasuk CNN. Jika skor kemiripan di bawah {MIN_ALIGNMENT:.3f}, foto diberi hasil **Unknown**. Jika lolos, setiap model masih memerlukan skor minimum (CNN {MIN_CONFIDENCE["cnn"]:.0%}, MobileNetV2 {MIN_CONFIDENCE["mobilenetv2"]:.0%}).
+
+Unknown berarti aplikasi belum bisa menentukan jenis hewan. Coba foto satu hewan dari jarak lebih dekat. Hewan yang dikenali bisa saja ditolak dan objek lain bisa saja lolos. Grafik dan Grad-CAM hanya muncul untuk hasil yang diterima. Angka evaluasi tetap berasal dari pengujian 10 kelas sebelum penyaringan.
 
 ### Melihat Grad-CAM
 Warna hangat menandai area yang berkontribusi positif terhadap skor kelas teratas. Area itu bisa mencakup latar foto.''')
@@ -189,24 +236,14 @@ def classify(page):
     signature=(key_image,choice,cam)
     if run and image is not None:
         arr=np.asarray(image.resize(IMAGE_SIZE,Image.Resampling.BILINEAR),dtype=np.float32)[None,...]
-        results={}
-        for display,key in MODELS.items():
-            if choice not in [display,'Bandingkan keduanya']:continue
-            try:
-                with st.spinner(f'Menganalisis foto dengan {display}...'):
-                    model=load_model(key,(ART/f'{key}.keras').stat().st_mtime_ns)
-                    probs=predict(model,arr)
-                    if probs.shape != (len(CLASSES),) or not np.all(np.isfinite(probs)):
-                        raise ValueError('Output model tidak sesuai dengan 10 kelas FaunaLens.')
-                    top=int(probs.argmax())
-                    overlay=None;cam_note=None
-                    if cam:
-                        try: overlay=grad_cam(model,arr,top)
-                        except (RuntimeError,ValueError) as e:cam_note=str(e)
-                    results[key]={'probs':probs,'top':top,'overlay':overlay,'cam_note':cam_note}
-            except Exception as e:
-                results[key]={'error':str(e)}
-        st.session_state['fl_prediction']=(signature,results)
+        st.session_state.pop('fl_prediction', None)
+        try:
+            with st.spinner('Memeriksa ciri foto dan hasil prediksi...'):
+                results = identify(arr, choice, cam)
+            st.session_state['fl_prediction'] = (signature, results)
+        except Exception as exc:
+            st.error(f'Pemeriksaan foto gagal. Coba lagi. Detail: {exc}')
+            return
     with right:
         saved=st.session_state.get('fl_prediction')
         if image is not None and saved and saved[0]==signature:
@@ -219,6 +256,15 @@ def classify(page):
                     st.error(f'Prediksi {display} gagal: {result["error"]}')
                     continue
                 probs=result['probs'];top=result['top']
+                if result['reason']:
+                    st.metric('Hasil', 'Unknown')
+                    st.write(result['reason'])
+                    with st.expander(f'Alasan hasil {display}'):
+                        st.write(f'Skor kecocokan visual: {result["alignment"]:.3f} '
+                                 f'(minimum {MIN_ALIGNMENT:.3f}). Skor ini bukan persentase.')
+                        st.write(f'Skor kelas tertinggi {display}: {probs[top]:.1%} '
+                                 f'(minimum {MIN_CONFIDENCE[key]:.0%}).')
+                    continue
                 st.metric(INDONESIAN[CLASSES[top]],f'{probs[top]:.1%}',help='Probabilitas model, bukan jaminan prediksi benar.')
                 ranks=np.argsort(probs)[::-1]
                 table=pd.DataFrame({'Hewan':[INDONESIAN[CLASSES[i]] for i in ranks],'Probabilitas':probs[ranks]})
@@ -236,7 +282,7 @@ def classify(page):
         else:
             st.markdown("### Agar lebih mudah dikenali")
             st.write("Gunakan foto satu hewan yang cukup terang, dengan wajah atau tubuh yang terlihat jelas.")
-        st.caption("Hasil terbatas pada 10 kelas Animals-10. Foto di luar kelas tersebut tetap akan mendapatkan prediksi.")
+        st.caption("Unknown berarti jenis hewan belum dapat ditentukan. Coba foto yang lebih dekat dan terang. Penyaringan memakai fitur MobileNetV2 untuk semua mode dan masih bisa keliru.")
 
 
 def main():
